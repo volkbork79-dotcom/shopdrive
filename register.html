@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🔐 Регистрация — ShopDrive</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: url('https://images.unsplash.com/photo-1572306295043-d2733aa88c84?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 1;
+        }
+        .form-container {
+            position: relative;
+            z-index: 2;
+            max-width: 460px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            padding: 50px 40px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #e83f6f;
+            margin-bottom: 30px;
+            font-size: 1.9rem;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e83f6f;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        input:focus {
+            outline: none;
+            border-color: #d0305a;
+            box-shadow: 0 0 0 2px rgba(232, 63, 111, 0.2);
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #e83f6f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #d0305a;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #e83f6f;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+    <div class="form-container">
+
+        <h2>Создайте аккаунт</h2>
+
+        <!-- Сообщение об успехе (скрыто) -->
+        <div id="successMessage" class="success-message" style="display: none;">
+            ✅ Успешно! Через 3 секунды вы войдёте в чат...
+        </div>
+
+        <!-- Форма регистрации -->
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="name">Ваше имя</label>
+                <input type="text" id="name" placeholder="Например: Анна" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="ваш@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" placeholder="Минимум 6 символов" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Повторите пароль</label>
+                <input type="password" id="confirmPassword" placeholder="Подтвердите пароль" required>
+            </div>
+
+            <button type="submit" class="btn">Зарегистрироваться</button>
+        </form>
+
+        <a href="index.html" class="back-link">← Уже есть аккаунт? Войти</a>
+
+    </div>
+
+    <!-- Подключаем Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ВАШИ КЛЮЧИ
+        const supabaseUrl = 'https://ipgnloapdoamwylhckbn.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwZ25sb2FwZG9hbXd5bGhja2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE3MzIzNTEsImV4cCI6MjA4NzMwODM1MX0.-xY6th1M1tBfB2eyFaPSxWcqb8yRxpXkB-riOfoC2-c';
+        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        document.getElementById("registerForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            if (password !== confirmPassword) {
+                alert("Пароли не совпадают!");
+                return;
+            }
+
+            const { data, error } = await supabase.auth.signUp({
+                email,
+                password
+            });
+
+            if (error) {
+                alert("Ошибка: " + error.message);
+            } else {
+                // Сохраняем имя
+                localStorage.setItem('userName', name);
+                localStorage.setItem('isGuest', 'false');
+
+                // Показываем успех
+                document.getElementById("successMessage").style.display = "block";
+                document.getElementById("registerForm").style.display = "none";
+
+                // Через 3 секунды — в чат
+                setTimeout(() => {
+                    window.location.href = "chat.html";
+                }, 3000);
+            }
+        });
+    </script>
+
+</body>
+</html>

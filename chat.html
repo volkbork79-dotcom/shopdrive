@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>💬 Чат шопоголиков — ShopDrive</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #fdf6f9, #f8e6f0);
+            color: #212529;
+            padding: 20px;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: url('https://images.unsplash.com/photo-1572306295043-d2733aa88c84?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 1;
+        }
+        .content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .back-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #e83f6f;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 15px;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            align-self: flex-start;
+            word-wrap: break-word;
+            position: relative;
+        }
+        .my-message {
+            align-self: flex-end;
+            background: #e83f6f;
+            color: white;
+        }
+        .my-message .author {
+            color: #ffd1d1;
+        }
+        .author {
+            font-weight: bold;
+            color: #e83f6f;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .photo {
+            margin-top: 8px;
+            max-width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff4757;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        .delete-btn:hover {
+            opacity: 1;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 10px 0;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        #messageInput {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e83f6f;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .btn {
+            padding: 12px 20px;
+            background: #e83f6f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background: #d0305a;
+        }
+        .upload-btn {
+            background: #6c757d;
+        }
+        .upload-btn:hover {
+            background: #5a6268;
+        }
+        .hidden {
+            display: none;
+        }
+        .preview-img {
+            max-width: 100px;
+            max-height: 100px;
+            margin-left: 10px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+        .photo-preview {
+            display: flex;
+            align-items: center;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+
+        <div class="header">
+            <a href="index.html" class="back-btn">← Главная</a>
+            <h1>Чат шопоголиков</h1>
+            <div style="width: 60px;"></div>
+        </div>
+
+        <p style="color: #6c757d; margin-bottom: 15px; background: rgba(255,255,255,0.8); padding: 8px; border-radius: 6px;">
+            Делись своими покупками и скидками!
+        </p>
+
+        <div class="messages" id="messages">
+            <div class="message">
+                <span class="author">Анна</span>
+                Взяла эти кроссовки за 2 500 ₽! Скидка 50%
+                <img src="https://via.placeholder.com/200x150/f8d7da" alt="Покупка" class="photo">
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="messageInput" placeholder="Напишите сообщение...">
+            <label for="photoInput" class="btn upload-btn">📷</label>
+            <input type="file" id="photoInput" accept="image/*" class="hidden">
+            <button id="sendBtn" class="btn">📤</button>
+        </div>
+
+        <div class="photo-preview" id="photoPreview" style="display: none;">
+            Выбрано фото:
+            <img id="previewImg" class="preview-img">
+        </div>
+
+    </div>
+
+    <script>
+        const messagesContainer = document.getElementById("messages");
+        const messageInput = document.getElementById("messageInput");
+        const photoInput = document.getElementById("photoInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const photoPreview = document.getElementById("photoPreview");
+        const previewImg = document.getElementById("previewImg");
+
+        let photoFile = null;
+
+        photoInput.addEventListener("change", function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                photoFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    photoPreview.style.display = "flex";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text && !photoFile) return;
+
+            const messageDiv = document.createElement("div");
+            messageDiv.className = "message my-message";
+
+            const authorSpan = document.createElement("span");
+            authorSpan.className = "author";
+            authorSpan.textContent = "Вы";
+            messageDiv.appendChild(authorSpan);
+
+            if (text) {
+                messageDiv.textContent += " " + text;
+            }
+
+            if (photoFile) {
+                const img = document.createElement("img");
+                img.src = URL.createObjectURL(photoFile);
+                img.className = "photo";
+                messageDiv.appendChild(img);
+            }
+
+            const deleteBtn = document.createElement("div");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.innerHTML = "×";
+            deleteBtn.title = "Удалить";
+            deleteBtn.onclick = function() {
+                if (confirm("Удалить сообщение?")) {
+                    messageDiv.remove();
+                }
+            };
+            messageDiv.appendChild(deleteBtn);
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            messageInput.value = "";
+            photoInput.value = "";
+            photoFile = null;
+            photoPreview.style.display = "none";
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+        messageInput.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
